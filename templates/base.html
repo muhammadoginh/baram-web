@@ -20,7 +20,7 @@
   {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "name": "{{ site.company_name|default:'Baram' }}",
+    "name": "{{ site.company_name|default:'Baram Tour' }}",
     {% if site.legal_name %}"legalName": "{{ site.legal_name }}",{% endif %}
     "image": "{{ request.scheme }}://{{ request.get_host }}{% static 'img/logo-square.png' %}",
     "url": "{{ request.scheme }}://{{ request.get_host }}/",
@@ -42,8 +42,8 @@
 <header class="sticky top-0 bg-white/90 backdrop-blur border-b z-50">
   <nav class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
     <a href="{% url 'core:home' %}" class="flex items-center gap-2">
-      <img src="{% static 'img/logo-square.png' %}" alt="Baram" class="h-9 w-9 object-contain">
-      <span class="text-xl font-bold tracking-tight text-[#1a3a6b]">BARAM</span>
+      <img src="{% static 'img/logo-square.png' %}" alt="Baram Tour" class="h-9 w-9 object-contain">
+      <span class="text-xl font-bold tracking-tight text-[#1a3a6b]">BARAM TOUR</span>
     </a>
     <div class="hidden md:flex items-center gap-7 text-sm font-medium">
       <a href="{% url 'services:index' %}" class="hover:text-blue-600">Visa &amp; Dokumen</a>
@@ -69,8 +69,8 @@
   <div class="max-w-6xl mx-auto px-4 py-10 grid md:grid-cols-3 gap-8 text-sm">
     <div>
       <div class="flex items-center gap-2">
-        <img src="{% static 'img/logo-square.png' %}" alt="Baram" class="h-10 w-10 object-contain">
-        <span class="text-lg font-bold text-[#1a3a6b]">{{ site.company_name|default:"BARAM" }}</span>
+        <img src="{% static 'img/logo-square.png' %}" alt="Baram Tour" class="h-10 w-10 object-contain">
+        <span class="text-lg font-bold text-[#1a3a6b]">{{ site.company_name|default:"BARAM TOUR" }}</span>
       </div>
       <p class="text-slate-500 mt-2">Terjemahan · Apostille · Legalisasi · Visa · Tour &amp; Travel</p>
       {% if site.legal_name %}<p class="text-slate-400 mt-3">{{ site.legal_name }}</p>{% endif %}
@@ -107,7 +107,7 @@
       {% endif %}
     </div>
   </div>
-  <div class="text-center text-xs text-slate-400 pb-6">© {% now "Y" %} {{ site.company_name|default:"Baram" }}. All rights reserved.</div>
+  <div class="text-center text-xs text-slate-400 pb-6">© {% now "Y" %} {{ site.company_name|default:"Baram Tour" }}. All rights reserved.</div>
 </footer>
 
 {% if site.whatsapp %}
