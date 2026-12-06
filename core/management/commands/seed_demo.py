@@ -12,15 +12,22 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         # Pengaturan situs
         site = SiteSetting.load()
-        site.company_name = "Baram"
-        site.legal_name = "CV Wisata Bahagia"
-        site.tagline = "Dokumen, Visa & Tour dalam satu partner"
-        site.whatsapp = "6282319391190"
-        site.email = "info@baram.co.id"
-        site.phone = "+62 823-1939-1190"
-        site.address = "Bandung, Indonesia"
-        site.ig_visa = "baram.visa"
-        site.ig_tour = "baram.tour"
+        # Branding — selalu disetel biar konsisten.
+        site.company_name = "Baram Tour"
+        site.legal_name = "CV. WISATA BAHAGIA"
+        site.tagline = "Your Journey, Our Priority"
+        # Kontak — isi hanya jika masih kosong, supaya edit dari admin tidak tertimpa saat re-seed.
+        contact_defaults = {
+            "whatsapp": "6282319391190",
+            "email": "info@baram.co.id",
+            "phone": "+62 823-1939-1190",
+            "address": "Bandung, Indonesia",
+            "ig_visa": "baram.visa",
+            "ig_tour": "baram.tour",
+        }
+        for field, value in contact_defaults.items():
+            if not getattr(site, field, None):
+                setattr(site, field, value)
         site.save()
 
         # Kategori + layanan (cluster docs)
@@ -62,8 +69,8 @@ class Command(BaseCommand):
 
         # Tour custom arrangement — tema per musim (bukan paket harga tetap)
         tours = [
-            ("Umroh Ramadhan", "Makkah – Madinah", "Ramadhan (Mar–Apr)", "9–12 hari", None, True,
-             "Hotel dekat Masjidil Haram\nPembimbing berpengalaman\nJadwal fleksibel"),
+            ("Autumn di Korea", "Seoul – Nami – Petite France", "Musim Gugur (Okt–Nov)", "5–8 hari", None, True,
+             "Nami Island\nGarden of Morning Calm\nSeoul city tour"),
             ("Autumn di Jepang", "Tokyo – Osaka – Kyoto", "Musim Gugur (Okt–Nov)", "6–10 hari", None, True,
              "Momiji (daun merah)\nGunung Fuji\nKuil Kyoto"),
             ("Eropa Musim Panas", "Prancis – Swiss – Italia", "Musim Panas (Jun–Agu)", "10–14 hari", None, False,
@@ -73,7 +80,7 @@ class Command(BaseCommand):
             TourPackage.objects.get_or_create(
                 slug=f"tour-{i}",
                 defaults={
-                    "title": title, "destination": dest, "season": season,
+                    "title": title, "area": dest, "season": season,
                     "duration_hint": dur, "price_est": price, "is_featured": feat,
                     "highlights": hl,
                     "description": "Diatur custom sesuai tanggal, jumlah peserta, dan budget Anda.",
@@ -82,12 +89,8 @@ class Command(BaseCommand):
                 },
             )
 
-        # Testimoni
-        testis = [
-            ("Andi Pratama", "Klien Visa Schengen", "Visa Schengen saya beres tanpa ribet, dibimbing dari awal sampai approve.", 5),
-            ("Sarah W.", "Klien Apostille", "Apostille ijazah cepat, komunikatif, harga jelas di depan.", 5),
-            ("Budi Santoso", "Klien Tour Jepang", "Itinerary rapi, guide ramah. Keluarga puas banget!", 5),
-        ]
+        # Testimoni — HANYA isi dengan testimoni ASLI (dari admin). Jangan karang.
+        testis = []
         for i, (name, role, quote, rating) in enumerate(testis):
             Testimonial.objects.get_or_create(
                 name=name, defaults={"role": role, "quote": quote, "rating": rating, "order": i}

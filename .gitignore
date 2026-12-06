@@ -14,9 +14,17 @@ db.sqlite3
 # Env & secrets
 .env
 
+# Price list / data berisi harga B2B — JANGAN commit (repo publik)
+*.xlsx
+*.xls
+UPDATED_HARGA*
+
 # OS / editor
 .DS_Store
 .idea/
 .vscode/
 
 hardening/
+
+# Catatan internal (roadmap, dsb) — jangan ke repo publik
+notes/

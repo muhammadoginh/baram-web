@@ -15,7 +15,7 @@ Arsitektur & keputusan desain ada di `README.md`. SEO ada di `SEO.md`.
 | **Domain** | `baram.co.id` @ Biznet (NEO Domain), 1 tahun | ✅ **Active — verifikasi `.co.id` LOLOS** |
 | **VPS** | Biznet Gio **NEO Lite XS 1.1** (1 vCPU, 1GB RAM, 60GB), **West Java**, **Ubuntu 24.04 LTS**, billing **tahunan** (promo `NEOLITEDISC26`) | ✅ **Active — IP `139.190.98.155`** |
 | **DNS** | Biznet **NEO DNS** (gratis, bawaan domain) — Cloudflare tidak dipakai | ✅ Active (record belum diisi) |
-| **Email** | Zoho Mail `info@baram.co.id` (gratis) | ☐ belum |
+| **Email** | Zoho Mail `info@baram.co.id` (Forever Free) | 🟡 user aktif · MX/SPF live · **DKIM nunggu propagate** |
 
 **Server sudah di-harden + Docker siap** — lihat [`hardening/README.md`](hardening/README.md). Tinggal: arahkan DNS → deploy.
 
@@ -99,18 +99,56 @@ docker compose exec web python manage.py seed_demo
 ```
 Caddy otomatis terbitkan **HTTPS** untuk `baram.co.id`.
 
+### 4d-2. Data destinasi & visa (12 negara)
+Model destinasi + visa diisi dari price list Excel B2B. **File Excel berisi harga — JANGAN commit** (repo publik; sudah di `.gitignore`). Salin manual ke server lalu import:
+```bash
+# dari lokal: kirim Excel ke server (sekali)
+scp -i ~/.ssh/baram_vps "UPDATED_HARGA VISA ....xlsx" baramweb@<IP>:/tmp/visa.xlsx
+
+# di server (migrate sudah jalan otomatis saat container start)
+docker compose cp /tmp/visa.xlsx web:/tmp/visa.xlsx   # atau mount
+docker compose exec web python manage.py import_visa /tmp/visa.xlsx --reset
+docker compose exec web python manage.py seed_destinations   # tagline + Sewa Van Korea
+# hapus Excel dari server setelah import
+```
+> **Harga TIDAK ditampilkan ke publik** — tersimpan sebagai field internal (admin-only).
+> Halaman visa publik hanya menampilkan jenis/entry/estimasi + CTA konsultasi.
+
 ### 4e. Verifikasi
 - Buka `https://baram.co.id` → situs live, gembok HTTPS
 - `https://baram.co.id/admin/` → login, isi konten asli + NIB
 
 ---
 
-## 5. Email `@baram.co.id` (Zoho)
+## 5. Email `@baram.co.id` (Zoho Mail — Forever Free)
 
-1. Daftar Zoho Mail (tier gratis), tambahkan domain `baram.co.id`.
-2. Tambah record di DNS (Cloudflare): **MX**, **SPF (TXT)**, **DKIM (TXT)** sesuai instruksi Zoho.
-3. Buat alamat `info@baram.co.id` (+ `admin@` opsional).
-4. Update email publik di web via admin (Pengaturan Situs).
+Plan gratis: 1 domain, 5 user, 5GB/user, **webmail/app only** (IMAP/POP/ActiveSync tidak ada).
+DNS diatur di **Biznet NEO DNS** (bukan Cloudflare).
+
+1. Daftar Zoho Mail (Forever Free), tambahkan domain `baram.co.id`, verifikasi via TXT.
+2. Buat user `info@baram.co.id`.
+3. Tambah 4 record di **Biznet NEO DNS** sesuai instruksi Zoho:
+
+   | Tipe | Host | Nilai |
+   |---|---|---|
+   | TXT | `@` | `zoho-verification=zb47268439.zmverify.zoho.com` |
+   | MX | `@` | `mx.zoho.com` (prio 10), `mx2.zoho.com` (20), `mx3.zoho.com` (50) |
+   | TXT (SPF) | `@` | `v=spf1 include:zohomail.com include:zoho.com ~all` |
+   | TXT (DKIM) | `zmail._domainkey` | `v=DKIM1; k=rsa; p=…` (ambil value dari Zoho DKIM) |
+
+4. Klik **Verify** di Zoho setelah record propagate (bisa 30 menit–beberapa jam).
+5. Update email publik di web via admin (Pengaturan Situs).
+
+**Status (per setup):** verifikasi TXT ✅ · MX ✅ · SPF ✅ · **DKIM ❌ belum kebaca** —
+pastikan record `zmail._domainkey` benar-benar ter-save di Biznet (host tanpa domain,
+value tanpa tanda kutip), lalu tunggu propagate & klik Verify.
+
+**Cek propagate sendiri** (dari mesin mana pun):
+```bash
+# ganti sesuai yang mau dicek; DKIM harus balikin v=DKIM1...
+dig +short TXT zmail._domainkey.baram.co.id
+dig +short MX baram.co.id
+```
 
 ---
 

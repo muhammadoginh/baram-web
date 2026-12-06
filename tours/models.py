@@ -6,10 +6,23 @@ class TourPackage(models.Model):
     """Tour = custom arrangement. Bukan paket harga tetap — ini destinasi/tema
     per musim sebagai inspirasi; harga diatur sesuai kebutuhan klien."""
 
+    KIND = [
+        ("tour", "Tour"),
+        ("private_tour", "Private Tour"),
+        ("guide", "Tour Guide Harian"),
+    ]
+
     title = models.CharField("Judul / Tema", max_length=200,
-                             help_text="mis. 'Umroh Ramadhan', 'Autumn Jepang'")
+                             help_text="mis. 'Autumn di Korea', 'Tour Jepang'")
     slug = models.SlugField(unique=True)
-    destination = models.CharField(max_length=160)
+    destination = models.ForeignKey(
+        "destinations.Destination", on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="tours",
+        verbose_name="Destinasi (negara)",
+    )
+    kind = models.CharField("Jenis", max_length=20, choices=KIND, default="tour")
+    area = models.CharField("Kota / area", max_length=160, blank=True, default="",
+                            help_text="mis. Seoul (opsional)")
     season = models.CharField("Musim / Periode", max_length=120, blank=True,
                               help_text="mis. 'Ramadhan (Mar–Apr)', 'Musim Gugur (Okt–Nov)', 'Sepanjang tahun'")
     duration_hint = models.CharField("Estimasi durasi", max_length=100, blank=True,
@@ -43,3 +56,11 @@ class TourPackage(models.Model):
     @property
     def include_list(self):
         return [i.strip() for i in self.includes.splitlines() if i.strip()]
+
+    @property
+    def place(self):
+        """Nama tempat untuk ditampilkan: negara (FK) atau fallback area."""
+        if self.destination_id:
+            name = self.destination.name
+            return f"{self.area} · {name}" if self.area else name
+        return self.area

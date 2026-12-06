@@ -11,7 +11,7 @@ class InquiryAdmin(admin.ModelAdmin):
     list_filter = ("status", "service_type", "created_at")
     search_fields = ("name", "phone", "email", "message")
     date_hierarchy = "created_at"
-    list_select_related = ("related_service", "related_tour")
+    list_select_related = ("related_service", "related_tour", "related_destination")
     readonly_fields = ("created_at",)
     list_per_page = 50
     actions = ["mark_contacted", "mark_done"]
@@ -25,7 +25,8 @@ class InquiryAdmin(admin.ModelAdmin):
 
     @admin.display(description="Terkait")
     def related(self, obj):
-        return obj.related_service or obj.related_tour or "—"
+        return (obj.related_service or obj.related_tour
+                or obj.related_destination or "—")
 
     @admin.display(description="Status")
     def status_badge(self, obj):

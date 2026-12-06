@@ -6,16 +6,18 @@ from .models import TourPackage
 
 @admin.register(TourPackage)
 class TourPackageAdmin(admin.ModelAdmin):
-    list_display = ("thumb", "title", "destination", "season",
-                    "price_est", "order", "is_featured", "is_active")
+    list_display = ("thumb", "title", "destination", "kind", "area", "season",
+                    "order", "is_featured", "is_active")
     list_display_links = ("title",)
     list_editable = ("order", "is_featured", "is_active")
-    list_filter = ("is_featured", "is_active", "destination", "season")
-    search_fields = ("title", "destination", "season", "highlights")
+    list_filter = ("kind", "is_featured", "is_active", "destination", "season")
+    search_fields = ("title", "destination__name", "area", "season", "highlights")
+    list_select_related = ("destination",)
+    autocomplete_fields = ("destination",)
     prepopulated_fields = {"slug": ("title",)}
     fieldsets = (
-        (None, {"fields": ("title", "slug", "destination", "cover", "order",
-                           "is_featured", "is_active")}),
+        (None, {"fields": ("title", "slug", "destination", "kind", "area",
+                           "cover", "order", "is_featured", "is_active")}),
         ("Musim & Estimasi", {"fields": ("season", "duration_hint", "price_est")}),
         ("Konten", {"fields": ("highlights", "description", "includes")}),
     )

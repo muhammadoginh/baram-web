@@ -4,14 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Baram — Visa, Legalisasi & Tour{% endblock %}</title>
-  <meta name="description" content="{% block desc %}Jasa terjemahan, apostille, legalisasi instansi/kementerian/kedutaan, pengurusan visa, dan tour & travel arrangement.{% endblock %}">
+  <title>{% block title %}Baram Tour — Visa & Tour Luar Negeri 12 Negara{% endblock %}</title>
+  <meta name="description" content="{% block desc %}Baram Tour — jasa pengurusan visa & paket tour ke 12 negara (Korea, Jepang, Taiwan, Eropa, dll), plus layanan dokumen & legalisasi.{% endblock %}">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="icon" type="image/png" href="{% static 'img/logo-square.png' %}">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+  <style>[x-cloak]{display:none!important}</style>
+  <link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32x32.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'img/favicon-16x16.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
   <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="{% block og_title %}Baram — Visa, Legalisasi & Tour{% endblock %}">
-  <meta property="og:description" content="{% block og_desc %}Jasa terjemahan, apostille, legalisasi, visa, dan tour & travel di Bandung.{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}Baram Tour — Visa & Tour Luar Negeri 12 Negara{% endblock %}">
+  <meta property="og:description" content="{% block og_desc %}Visa & paket tour ke 12 negara + layanan dokumen & legalisasi. Konsultasi gratis via WhatsApp.{% endblock %}">
   <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/logo-square.png' %}">
   <meta name="twitter:card" content="summary">
 
@@ -39,20 +44,55 @@
   {% block schema %}{% endblock %}
 </head>
 <body class="bg-white text-slate-800 antialiased">
-<header class="sticky top-0 bg-white/90 backdrop-blur border-b z-50">
+<header x-data="{ mobile:false }" class="sticky top-0 bg-white/90 backdrop-blur border-b z-50">
   <nav class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-    <a href="{% url 'core:home' %}" class="flex items-center gap-2">
-      <img src="{% static 'img/logo-square.png' %}" alt="Baram Tour" class="h-9 w-9 object-contain">
-      <span class="text-xl font-bold tracking-tight text-[#1a3a6b]">BARAM TOUR</span>
+    <a href="{% url 'core:home' %}" class="flex items-center gap-2.5">
+      <img src="{% static 'img/logo-square.png' %}" alt="Baram Tour" class="h-10 w-10 object-contain">
+      <span class="leading-none">
+        <span class="block text-xl font-extrabold tracking-tight"><span class="text-[#1a3a6b]">Baram</span> <span class="text-[#17a2b8]">Tour</span></span>
+        <span class="block text-[7px] font-semibold tracking-[0.16em] text-slate-400 uppercase mt-0.5">Your Journey Our Priority</span>
+      </span>
     </a>
     <div class="hidden md:flex items-center gap-7 text-sm font-medium">
+      <div class="relative" x-data="{open:false}" @mouseenter="open=true" @mouseleave="open=false">
+        <a href="{% url 'destinations:index' %}" class="flex items-center gap-1 hover:text-blue-600">
+          Destinasi
+          <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+        </a>
+        <div x-show="open" x-transition x-cloak
+             class="absolute left-0 mt-2 w-60 bg-white border rounded-xl shadow-lg p-2 max-h-[72vh] overflow-auto">
+          <a href="{% url 'destinations:index' %}" class="block px-3 py-2 rounded-lg hover:bg-slate-50 font-semibold text-[#1a3a6b]">Semua Destinasi →</a>
+          {% for d in nav_destinations %}
+          <a href="{{ d.get_absolute_url }}" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-50">
+            {% if d.flag_img %}<img src="{% static d.flag_img %}" alt="" class="w-5 h-auto rounded-[2px] ring-1 ring-black/5 shrink-0">{% endif %}<span>{{ d.name }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
       <a href="{% url 'services:index' %}" class="hover:text-blue-600">Visa &amp; Dokumen</a>
       <a href="{% url 'tours:index' %}" class="hover:text-blue-600">Tour &amp; Travel</a>
       <a href="{% url 'core:about' %}" class="hover:text-blue-600">Tentang</a>
       <a href="{% url 'inquiries:create' %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Konsultasi</a>
     </div>
-    <a href="{% url 'inquiries:create' %}" class="md:hidden bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm">Konsultasi</a>
+    <button @click="mobile=!mobile" class="md:hidden p-2 -mr-2 text-slate-700" aria-label="Menu">
+      <svg x-show="!mobile" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <svg x-show="mobile" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
   </nav>
+  <div x-show="mobile" x-cloak class="md:hidden border-t bg-white">
+    <div class="max-w-6xl mx-auto px-4 py-3 text-sm">
+      <a href="{% url 'destinations:index' %}" class="block py-2 font-semibold text-[#1a3a6b]">Destinasi</a>
+      <div class="grid grid-cols-2 gap-x-3 gap-y-0.5 pb-2">
+        {% for d in nav_destinations %}
+        <a href="{{ d.get_absolute_url }}" class="flex items-center gap-1.5 py-1.5 rounded hover:text-blue-600">{% if d.flag_img %}<img src="{% static d.flag_img %}" alt="" class="w-4 h-auto rounded-[2px] ring-1 ring-black/5 shrink-0">{% endif %}{{ d.name }}</a>
+        {% endfor %}
+      </div>
+      <a href="{% url 'services:index' %}" class="block py-2 border-t">Visa &amp; Dokumen</a>
+      <a href="{% url 'tours:index' %}" class="block py-2">Tour &amp; Travel</a>
+      <a href="{% url 'core:about' %}" class="block py-2">Tentang</a>
+      <a href="{% url 'inquiries:create' %}" class="block mt-2 text-center bg-blue-600 text-white rounded-lg py-2.5">Konsultasi</a>
+    </div>
+  </div>
 </header>
 
 {% if messages %}
@@ -66,17 +106,34 @@
 <main>{% block content %}{% endblock %}</main>
 
 <footer class="border-t mt-20 bg-slate-50">
-  <div class="max-w-6xl mx-auto px-4 py-10 grid md:grid-cols-3 gap-8 text-sm">
-    <div>
-      <div class="flex items-center gap-2">
+  <div class="max-w-6xl mx-auto px-4 py-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-6 text-sm">
+    <!-- Brand -->
+    <div class="lg:col-span-2">
+      <div class="flex items-center gap-2.5">
         <img src="{% static 'img/logo-square.png' %}" alt="Baram Tour" class="h-10 w-10 object-contain">
-        <span class="text-lg font-bold text-[#1a3a6b]">{{ site.company_name|default:"BARAM TOUR" }}</span>
+        <span class="leading-none">
+          <span class="block text-lg font-extrabold"><span class="text-[#1a3a6b]">Baram</span> <span class="text-[#17a2b8]">Tour</span></span>
+          <span class="block text-[7px] font-semibold tracking-[0.16em] text-slate-400 uppercase mt-0.5">Your Journey Our Priority</span>
+        </span>
       </div>
-      <p class="text-slate-500 mt-2">Terjemahan · Apostille · Legalisasi · Visa · Tour &amp; Travel</p>
+      <p class="text-slate-500 mt-3">Visa Luar Negeri · Paket Tour · Private Tour · Sewa Van · Tour Guide</p>
       {% if site.legal_name %}<p class="text-slate-400 mt-3">{{ site.legal_name }}</p>{% endif %}
       {% if site.nib %}<p class="text-slate-400">NIB: {{ site.nib }}</p>{% endif %}
       {% if site.address %}<p class="text-slate-400 mt-1 whitespace-pre-line">{{ site.address }}</p>{% endif %}
     </div>
+
+    <!-- Destinasi -->
+    <div>
+      <div class="font-semibold mb-2">Destinasi</div>
+      <ul class="space-y-1 text-slate-600">
+        {% for d in nav_destinations|slice:":3" %}
+        <li><a href="{% url 'destinations:detail' d.slug %}" class="hover:text-blue-600">{{ d.name }}</a></li>
+        {% endfor %}
+        <li class="pt-1"><a href="{% url 'destinations:index' %}" class="font-medium text-blue-600 hover:underline">Semua Negara →</a></li>
+      </ul>
+    </div>
+
+    <!-- Layanan -->
     <div>
       <div class="font-semibold mb-2">Layanan</div>
       <ul class="space-y-1 text-slate-600">
@@ -85,29 +142,37 @@
         <li><a href="{% url 'core:about' %}" class="hover:text-blue-600">Tentang Kami</a></li>
       </ul>
     </div>
+
+    <!-- Kontak -->
     <div>
       <div class="font-semibold mb-2">Kontak</div>
       <ul class="space-y-1 text-slate-600">
         {% if site.whatsapp %}<li><a href="https://wa.me/{{ site.whatsapp }}" class="text-green-600 hover:underline">WhatsApp</a></li>{% endif %}
-        {% if site.email %}<li><a href="mailto:{{ site.email }}" class="hover:text-blue-600">{{ site.email }}</a></li>{% endif %}
+        {% if site.email %}<li><a href="mailto:{{ site.email }}" class="hover:text-blue-600 break-all">{{ site.email }}</a></li>{% endif %}
         {% if site.phone %}<li>{{ site.phone }}</li>{% endif %}
       </ul>
-      {% if site.socials %}
-      <div class="font-semibold mb-2 mt-4">Ikuti Kami</div>
-      <ul class="space-y-1 text-slate-600">
+    </div>
+
+    <!-- Ikuti Kami -->
+    {% if site.socials %}
+    <div>
+      <div class="font-semibold mb-2">Ikuti Kami</div>
+      <ul class="space-y-2 text-slate-600">
         {% for s in site.socials %}
         <li>
-          <span class="text-slate-400 text-xs">{{ s.label }}</span><br>
+          <span class="block text-slate-400 text-xs">{{ s.label }}</span>
           <a href="{{ s.instagram }}" target="_blank" rel="noopener" class="hover:text-pink-600">IG @{{ s.handle }}</a>
           <span class="text-slate-300">·</span>
           <a href="{{ s.threads }}" target="_blank" rel="noopener" class="hover:text-black">Threads</a>
         </li>
         {% endfor %}
       </ul>
-      {% endif %}
     </div>
+    {% endif %}
   </div>
-  <div class="text-center text-xs text-slate-400 pb-6">© {% now "Y" %} {{ site.company_name|default:"Baram Tour" }}. All rights reserved.</div>
+  <div class="border-t">
+    <div class="max-w-6xl mx-auto px-4 py-5 text-xs text-slate-400">© {% now "Y" %} {{ site.company_name|default:"Baram Tour" }}. All rights reserved.</div>
+  </div>
 </footer>
 
 {% if site.whatsapp %}

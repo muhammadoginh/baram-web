@@ -10,10 +10,12 @@ class InquiryForm(forms.ModelForm):
     class Meta:
         model = Inquiry
         fields = ["name", "phone", "email", "service_type",
-                  "related_service", "related_tour", "message"]
+                  "related_service", "related_tour", "related_destination",
+                  "message"]
         widgets = {
             "related_service": forms.HiddenInput,
             "related_tour": forms.HiddenInput,
+            "related_destination": forms.HiddenInput,
             "message": forms.Textarea(attrs={"rows": 4}),
         }
 

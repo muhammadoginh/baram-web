@@ -25,6 +25,10 @@ class Inquiry(models.Model):
     related_tour = models.ForeignKey(
         "tours.TourPackage", null=True, blank=True, on_delete=models.SET_NULL
     )
+    related_destination = models.ForeignKey(
+        "destinations.Destination", null=True, blank=True, on_delete=models.SET_NULL,
+        verbose_name="Destinasi terkait",
+    )
     message = models.TextField("Pesan", blank=True)
     status = models.CharField(max_length=12, choices=STATUS, default="new")
     created_at = models.DateTimeField(auto_now_add=True)

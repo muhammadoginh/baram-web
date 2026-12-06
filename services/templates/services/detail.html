@@ -12,8 +12,7 @@
   "name": "{{ service.name|escapejs }}",
   "description": "{{ service.short_desc|escapejs }}",
   "serviceType": "{{ service.category.name|escapejs }}",
-  "provider": {"@type": "LocalBusiness", "name": "Baram", "areaServed": "ID"}
-  {% if service.price_from %},"offers": {"@type": "Offer", "price": "{{ service.price_from|floatformat:0 }}", "priceCurrency": "IDR"}{% endif %}
+  "provider": {"@type": "LocalBusiness", "name": "Baram Tour", "areaServed": "ID"}
 }
 </script>
 {% endblock %}
@@ -25,7 +24,7 @@
   <p class="text-slate-500 mt-2">{{ service.short_desc }}</p>
 
   <div class="flex flex-wrap gap-4 mt-5 text-sm">
-    {% if service.price_from %}<div class="rounded-lg bg-slate-50 border px-4 py-2">Mulai <b>Rp{{ service.price_from|intcomma }}</b></div>{% endif %}
+    <div class="rounded-lg bg-blue-50 border border-blue-100 text-blue-700 px-4 py-2">Konsultasi biaya</div>
     {% if service.duration %}<div class="rounded-lg bg-slate-50 border px-4 py-2">Estimasi <b>{{ service.duration }}</b></div>{% endif %}
   </div>
 

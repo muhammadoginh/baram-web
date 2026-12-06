@@ -19,7 +19,7 @@
           <div class="font-semibold">{{ s.name }}</div>
           <p class="text-sm text-slate-500 mt-1">{{ s.short_desc }}</p>
           <div class="mt-3 text-sm flex items-center gap-3">
-            {% if s.price_from %}<span>Mulai <b>Rp{{ s.price_from|intcomma }}</b></span>{% endif %}
+            <span class="text-blue-600 font-medium">Konsultasi biaya</span>
             {% if s.duration %}<span class="text-slate-400">· {{ s.duration }}</span>{% endif %}
           </div>
         </a>

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load humanize %}
 {% block title %}{{ tour.title }} — Baram Tour{% endblock %}
-{% block desc %}{{ tour.title }} ke {{ tour.destination }}. Tour custom arrangement Baram{% if tour.season %}, periode {{ tour.season }}{% endif %}. Konsultasi untuk penawaran khusus.{% endblock %}
+{% block desc %}{{ tour.title }} ke {{ tour.place }}. Tour custom arrangement Baram{% if tour.season %}, periode {{ tour.season }}{% endif %}. Konsultasi untuk penawaran khusus.{% endblock %}
 {% block og_title %}{{ tour.title }} — Baram Tour{% endblock %}
-{% block og_desc %}{{ tour.destination }}{% if tour.season %} · {{ tour.season }}{% endif %} · custom arrangement{% endblock %}
+{% block og_desc %}{{ tour.place }}{% if tour.season %} · {{ tour.season }}{% endif %} · custom arrangement{% endblock %}
 {% block schema %}
 <script type="application/ld+json">
 {
@@ -11,7 +11,7 @@
   "@type": "Service",
   "serviceType": "Tour & Travel Arrangement",
   "name": "{{ tour.title|escapejs }}",
-  "description": "Tour custom ke {{ tour.destination|escapejs }}.",
+  "description": "Tour custom ke {{ tour.place|escapejs }}.",
   "provider": {"@type": "LocalBusiness", "name": "Baram", "areaServed": "ID"}
 }
 </script>
@@ -19,14 +19,14 @@
 {% block content %}
 <section class="max-w-3xl mx-auto px-4 py-12">
   <a href="{% url 'tours:index' %}" class="text-sm text-emerald-600">← Semua Tema Tour</a>
-  {% if tour.cover %}<img src="{{ tour.cover.url }}" class="mt-4 rounded-2xl w-full h-72 object-cover" alt="{{ tour.title }}">{% endif %}
+  {% if tour.cover %}<img src="{{ tour.cover.url }}" class="mt-4 rounded-2xl w-full aspect-[16/10] object-cover" alt="{{ tour.title }}">{% endif %}
   <h1 class="text-3xl font-bold mt-5">{{ tour.title }}</h1>
-  <div class="text-slate-500 mt-1">{{ tour.destination }}</div>
+  <div class="text-slate-500 mt-1">{{ tour.place }}</div>
   <div class="flex flex-wrap gap-3 mt-3 text-sm">
     {% if tour.season %}<span class="rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1">🗓️ {{ tour.season }}</span>{% endif %}
     {% if tour.duration_hint %}<span class="rounded-lg bg-slate-50 border px-3 py-1">⏱️ {{ tour.duration_hint }}</span>{% endif %}
     <span class="rounded-lg bg-slate-50 border px-3 py-1">
-      {% if tour.price_est %}Estimasi mulai <b>Rp{{ tour.price_est|intcomma }}</b>{% else %}Harga sesuai kebutuhan{% endif %}
+      Harga sesuai kebutuhan
     </span>
   </div>
 
@@ -64,7 +64,7 @@
       {% for r in related %}
       <a href="{{ r.get_absolute_url }}" class="rounded-lg border p-4 hover:shadow-md transition">
         <div class="font-medium">{{ r.title }}</div>
-        <div class="text-sm text-slate-500">{{ r.destination }}</div>
+        <div class="text-sm text-slate-500">{{ r.place }}</div>
       </a>
       {% endfor %}
     </div>

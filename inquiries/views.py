@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.shortcuts import redirect, render
 
+from destinations.models import Destination
 from services.models import Service
 from tours.models import TourPackage
 
@@ -33,6 +34,9 @@ def create(request):
             if tour := TourPackage.objects.filter(slug=slug).first():
                 initial["service_type"] = "tour"
                 initial["related_tour"] = tour.pk
+        if slug := request.GET.get("destination"):
+            if dest := Destination.objects.filter(slug=slug).first():
+                initial["related_destination"] = dest.pk
 
         form = InquiryForm(initial=initial)
 

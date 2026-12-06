@@ -5,3 +5,4 @@ dj-database-url==2.*
 python-dotenv==1.*
 whitenoise==6.*
 Pillow==11.*
+openpyxl==3.1.*
