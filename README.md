@@ -1,77 +1,9 @@
 # Baram — Web Platform
 
-Situs resmi **Baram**: satu brand, tiga layanan, dua cluster.
+> 🟢 **Status: LIVE** di **https://baram.co.id** (HTTPS otomatis via Caddy/Let's Encrypt).
+> VPS Biznet Gio (Ubuntu 24.04, hardened) + Docker. Runbook deploy: `DEPLOY.md` · hardening server: `hardening/`.
 
-| Cluster | Layanan |
-|---|---|
-| **Dokumen & Imigrasi** | Terjemahan · Apostille · Legalisasi (Instansi, Kementerian & Kedutaan) · Pengurusan Visa |
-| **Tour & Travel** | Tour & Travel Arrangement |
-
----
-
-## 1. Keputusan Strategis
-
-### Satu web, bukan dua
-Dipilih **satu website satu brand ("Baram")**, bukan web terpisah `baram visa` / `baram tour`.
-
-**Alasan:**
-- **SEO** — satu domain numpuk authority lebih cepat; dua domain bikin ranking kebagi dua.
-- **Cross-sell** — klien visa/apostille = calon klien tour paling natural (orang yang ngurus visa = mau ke luar negeri). Satu web menjaga jalur ini.
-- **Maintenance & biaya** — satu web, satu hosting, satu update.
-- **Brand** — semua recognition masuk ke "Baram", nggak kepecah.
-
-Struktur internal tetap **dipisah per cluster**, jadi kalau nanti salah satu lini meledak, tinggal dipecah ke subdomain (`tour.baram.co.id`) tanpa kehilangan brand.
-
-### Hosting: VPS lokal (bukan PaaS, bukan Hetzner)
-Dipilih **Biznet Gio (VPS lokal Indonesia) + Docker Compose**.
-
-- **Target pasar = seluruh Indonesia** → VPS lokal = latency terendah (Hetzner Eropa ~200ms, gugur).
-- **Biznet Gio = equilibrium** reliabilitas vs harga: punya fiber backbone sendiri (ISP besar), SLA ~99.9–99.95%, DC Jakarta — tapi harga entry mirip provider termurah.
-- Bayar **transfer/QRIS lokal** (tanpa kartu kredit), support Bahasa.
-- Postgres jalan di mesin yang sama = gratis (di PaaS, managed DB dihitung terpisah).
-
-| Provider | SLA | Harga entry | Catatan |
-|---|---|---|---|
-| **Biznet Gio** (1GB) | 99.9–99.95% | **~Rp50rb/bln** | **Pilihan utama** — infra enterprise, harga murah |
-| Dewaweb | 99.99% | ~Rp119rb/bln | SLA tertinggi (GCP), tapi mahal — overkill untuk sekarang |
-| IDCloudHost | 99.9% | ~Rp48rb/bln | Termurah, operator lebih kecil |
-
-**Spec dipilih: 1GB RAM** (cukup untuk situs brosur traffic kecil). Saat deploy:
-- Tambah **swap 1–2GB** (wajib di 1GB — jaga build & lonjakan).
-- Gunicorn **2 worker** (sudah diset di `Dockerfile` & `docker-compose.yml`).
-- Upgrade ke 2GB gampang (resize) kalau traffic naik / nambah blog.
-
-Deploy & update: `git pull && docker compose up -d --build`.
-
-### Domain, DNS & Email (beli/atur terpisah dari VPS)
-VPS cuma kasih **IP**. Tiga ini terpisah:
-- **Domain** `baram.co.id` → beli di registrar (Niagahoster/Domainesia/Rumahweb), upload **NIB**.
-- **DNS** → **gratis** via **Cloudflare** (DNS cepat + proteksi) atau panel registrar. Arahkan `A @ / A www → IP VPS`.
-- **Email** `info@baram.co.id` → **Zoho Mail** (tier gratis), tambah MX record di DNS.
-
-### Backup
-Saat deploy: setel **backup Postgres harian** (cron `pg_dump`) — asuransi reliabilitas yang lebih penting dari selisih SLA.
-
-### Stack: Python / Django (bukan JS)
-Dipilih **Django** karena **Django Admin** = CMS gratis out-of-the-box: staff kelola paket tour, layanan, harga & inquiry **tanpa ngoding**. Di Next.js, dashboard admin harus dibangun dari nol. SEO aman (server-side render).
-
-### Domain: `baram.co.id` (satu domain)
-**Primary & satu-satunya: `baram.co.id`.**
-
-- Domain = nama induk, bukan salah satu layanan — `baramtour.id` akan mematikan lini dokumen/visa.
-- `.co.id` dipilih (bukan `.id`) karena **lebih kredibel** untuk jasa dokumen/visa yang jual kepercayaan; butuh **NIB** (sudah dimiliki). Cocok juga untuk email formal `info@baram.co.id`.
-- **Keputusan:** cukup satu domain. `baram.id` / domain defensif **di-skip** untuk sekarang (bisa ditambah nanti kalau perlu — tinggal beli domainnya lalu tambah blok redirect di `Caddyfile`).
-
-**DNS** (arahkan ke IP VPS Biznet Gio):
-```
-A   @     <IP_VPS>
-A   www   <IP_VPS>
-```
-Nameserver boleh lewat Cloudflare (DNS + proteksi gratis). HTTPS otomatis dari Caddy (Let's Encrypt) — tanpa certbot manual.
-
----
-
-## 2. Struktur Project
+## 1. Struktur Project
 
 Proyek ada di folder **`baramweb/`**. Satu Django project (`baram/`) + 4 app per domain bisnis.
 
@@ -89,6 +21,8 @@ baramweb/
 ├── Dockerfile                  # image app (Python + gunicorn)
 ├── docker-compose.yml          # 3 service: web (Django) + db (Postgres) + caddy
 ├── Caddyfile                   # reverse proxy + HTTPS otomatis + redirect domain
+├── DEPLOY.md                   # runbook: beli domain/VPS, DNS, deploy, email, backup
+├── hardening/                  # dokumentasi + script hardening VPS (gitignored by default)
 │
 │  # ── Project config ──
 ├── baram/
@@ -166,7 +100,7 @@ baramweb/
 
 ---
 
-## 3. Data Model
+## 2. Data Model
 
 ### `services/models.py`
 ```python
@@ -235,7 +169,7 @@ class Inquiry(models.Model):
 
 ---
 
-## 4. Peta URL
+## 3. Peta URL
 
 | Path | View | Isi |
 |---|---|---|
@@ -249,7 +183,7 @@ class Inquiry(models.Model):
 
 ---
 
-## 5. Deploy (ringkas)
+## 4. Deploy (ringkas)
 
 **`requirements.txt`**
 ```
@@ -262,14 +196,16 @@ whitenoise==6.*
 Pillow==11.*
 ```
 
-**Jalankan di VPS (Biznet Gio, 1GB + swap):**
+**Update di VPS (Biznet Gio, 1GB + swap 2GB) — sudah live:**
 ```bash
+cd /home/baramweb/baramweb
 git pull
 docker compose up -d --build
 ```
 
 Stack container: `web` (Django + gunicorn) · `db` (Postgres) · `caddy` (reverse proxy + auto-HTTPS).
 Lihat `docker-compose.yml`, `Dockerfile`, dan `Caddyfile` untuk detail.
+DNS dikelola di **Biznet NEO DNS** (A `@`/`www` → IP VPS), bukan Cloudflare. Langkah lengkap: `DEPLOY.md`.
 
 **`.env`** (contoh — jangan di-commit):
 ```
@@ -284,7 +220,7 @@ DATABASE_URL=postgresql://baram:ganti-password-kuat@db:5432/baram
 
 ---
 
-## 6. Status
+## 5. Status
 
 **Sudah jadi:**
 - [x] Keputusan arsitektur (1 web `baram.co.id`, VPS lokal Biznet Gio, Django)
@@ -296,11 +232,12 @@ DATABASE_URL=postgresql://baram:ganti-password-kuat@db:5432/baram
 - [x] Logo (transparan), floating WhatsApp, sosmed footer
 - [x] Technical SEO (sitemap, robots, schema, meta) — lihat `SEO.md`
 - [x] Positioning nasional ("tanpa ke Jakarta") + tour custom arrangement
-- [x] Data contoh (`manage.py seed_demo`)
+- [x] **Beli domain `baram.co.id` (verified) + VPS Biznet Gio 1GB**
+- [x] **VPS di-harden** (SSH key-only, ufw, fail2ban, swap 2GB, auto-update) — `hardening/`
+- [x] **DNS (Biznet NEO DNS) → IP VPS** + deploy pertama
+- [x] **LIVE di https://baram.co.id dengan HTTPS** (Caddy/Let's Encrypt, apex + www)
 
 **Belum / langkah berikutnya:**
-- [ ] Ganti data contoh → **data asli** (layanan Visa/Dokumen + harga)
-- [ ] Beli: domain `baram.co.id` (NIB) + VPS Biznet Gio 1GB
-- [ ] Setel DNS (Cloudflare → IP VPS) + email Zoho
-- [ ] Deploy pertama ke VPS + swap + backup Postgres harian
+- [ ] Ganti data contoh → **data asli** (layanan Visa/Dokumen + harga, NIB di footer)
+- [ ] Email Zoho `info@baram.co.id` + backup Postgres harian
 - [ ] Daftar Google Business Profile + Search Console (lihat `SEO.md`)
