@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Tentang Baram — Jasa Visa, Dokumen & Tour{% endblock %}
+{% block desc %}Baram: partner pengurusan visa, apostille, legalisasi, terjemahan & tour untuk seluruh Indonesia. Tanpa perlu ke Jakarta — cukup kirim dokumen.{% endblock %}
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 py-16">
+  <div class="text-sm font-semibold text-blue-600">TENTANG KAMI</div>
+  <h1 class="text-3xl font-bold mt-1">Satu Partner untuk Dokumen & Perjalanan Anda</h1>
+  <p class="mt-4 text-slate-600 leading-relaxed">
+    Baram membantu urusan dokumen resmi dan perjalanan ke luar negeri: terjemahan tersumpah,
+    apostille, legalisasi di instansi, kementerian, dan kedutaan, pengurusan visa, hingga
+    tour &amp; travel. Satu tim untuk semua kebutuhan — tanpa berpindah-pindah vendor.
+  </p>
+  <p class="mt-4 text-slate-600 leading-relaxed">
+    Kantor kami di <b>Bandung</b>, tapi kami melayani <b>seluruh Indonesia</b>. Untuk Anda yang
+    berada di luar Jakarta atau luar pulau, tidak perlu repot terbang ke ibu kota hanya untuk
+    mengurus dokumen — <b>cukup kirim dokumen, kami yang urus langsung ke instansinya.</b>
+  </p>
+
+  <!-- CARA KERJA -->
+  <h2 class="text-2xl font-bold mt-12">Cara Kerjanya</h2>
+  <div class="mt-6 space-y-5">
+    <div class="flex gap-4">
+      <div class="shrink-0 w-9 h-9 rounded-full bg-blue-600 text-white font-bold grid place-items-center">1</div>
+      <div>
+        <div class="font-semibold">Konsultasi gratis</div>
+        <p class="text-sm text-slate-500">Ceritakan kebutuhan Anda via WhatsApp. Kami jelaskan syarat, biaya, dan estimasi waktu di depan — transparan.</p>
+      </div>
+    </div>
+    <div class="flex gap-4">
+      <div class="shrink-0 w-9 h-9 rounded-full bg-blue-600 text-white font-bold grid place-items-center">2</div>
+      <div>
+        <div class="font-semibold">Kirim dokumen</div>
+        <p class="text-sm text-slate-500">Kirim dokumen via ekspedisi dari kota Anda, atau serahkan langsung bila di Bandung. Tidak perlu ke Jakarta.</p>
+      </div>
+    </div>
+    <div class="flex gap-4">
+      <div class="shrink-0 w-9 h-9 rounded-full bg-blue-600 text-white font-bold grid place-items-center">3</div>
+      <div>
+        <div class="font-semibold">Kami proses & kabari progres</div>
+        <p class="text-sm text-slate-500">Tim kami mengurus ke instansi, kementerian, atau kedutaan terkait, dan mengabari perkembangannya.</p>
+      </div>
+    </div>
+    <div class="flex gap-4">
+      <div class="shrink-0 w-9 h-9 rounded-full bg-blue-600 text-white font-bold grid place-items-center">4</div>
+      <div>
+        <div class="font-semibold">Dokumen jadi, dikirim balik</div>
+        <p class="text-sm text-slate-500">Dokumen yang sudah selesai kami kirimkan kembali ke alamat Anda di mana pun di Indonesia.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- KENAPA BARAM -->
+  <h2 class="text-2xl font-bold mt-12">Kenapa Baram</h2>
+  <div class="grid sm:grid-cols-2 gap-4 mt-6">
+    <div class="rounded-xl border p-5">
+      <div class="font-semibold">🇮🇩 Jangkauan nasional</div>
+      <p class="text-sm text-slate-500 mt-1">Melayani klien dari Sabang sampai Merauke, tanpa harus datang ke Jakarta.</p>
+    </div>
+    <div class="rounded-xl border p-5">
+      <div class="font-semibold">💰 Hemat untuk luar pulau</div>
+      <p class="text-sm text-slate-500 mt-1">Biaya jasa lebih murah dibanding ongkos tiket, hotel, dan waktu bolak-balik sendiri.</p>
+    </div>
+    <div class="rounded-xl border p-5">
+      <div class="font-semibold">🧭 Dipandu sampai selesai</div>
+      <p class="text-sm text-slate-500 mt-1">Dari syarat hingga dokumen jadi, Anda didampingi — tidak dibiarkan bingung sendiri.</p>
+    </div>
+    <div class="rounded-xl border p-5">
+      <div class="font-semibold">💬 Harga transparan</div>
+      <p class="text-sm text-slate-500 mt-1">Biaya dijelaskan di awal, tanpa biaya kejutan di tengah proses.</p>
+    </div>
+  </div>
+
+  <div class="mt-12 rounded-2xl bg-blue-600 text-white p-8 text-center">
+    <h3 class="text-xl font-bold">Siap mulai?</h3>
+    <p class="mt-1 text-blue-100">Konsultasi gratis dulu — tanpa komitmen.</p>
+    <a href="{% url 'inquiries:create' %}" class="inline-block mt-4 bg-white text-blue-600 px-6 py-3 rounded-lg font-medium">Hubungi Baram</a>
+  </div>
+</section>
+{% endblock %}

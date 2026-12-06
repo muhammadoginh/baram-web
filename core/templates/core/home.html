@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block desc %}Jasa urus visa, apostille, legalisasi & terjemahan tersumpah untuk seluruh Indonesia. Tanpa perlu ke Jakarta — cukup kirim dokumen, kami urus. Hemat ongkos untuk luar Jakarta & luar pulau.{% endblock %}
+{% block og_desc %}Urus visa & dokumen dari mana saja di Indonesia, tanpa bolak-balik ke Jakarta.{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="max-w-6xl mx-auto px-4 pt-16 pb-12 text-center">
+  <div class="inline-block mb-4 text-xs font-semibold tracking-wide text-blue-600 bg-blue-50 rounded-full px-3 py-1">
+    MELAYANI SELURUH INDONESIA
+  </div>
+  <h1 class="text-4xl md:text-5xl font-bold tracking-tight">
+    Urus Visa &amp; Dokumen dari Mana Saja di Indonesia
+  </h1>
+  <p class="mt-4 text-lg text-slate-500 max-w-2xl mx-auto">
+    Tak perlu bolak-balik ke Jakarta. Cukup <b>kirim dokumen Anda</b> — kami urus langsung ke
+    instansi, kementerian &amp; kedutaan. Hemat ongkos &amp; waktu, terutama untuk luar Jakarta &amp; luar pulau.
+  </p>
+  <div class="mt-8 flex flex-wrap gap-3 justify-center">
+    <a href="{% url 'inquiries:create' %}" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700">Konsultasi Gratis</a>
+    <a href="{% url 'services:index' %}" class="border px-6 py-3 rounded-lg font-medium hover:bg-slate-50">Lihat Layanan</a>
+  </div>
+</section>
+
+<!-- VALUE PROPOSITION -->
+<section class="max-w-6xl mx-auto px-4 mb-6">
+  <div class="grid md:grid-cols-3 gap-5">
+    <div class="rounded-2xl border p-6">
+      <div class="text-2xl">✈️</div>
+      <h3 class="font-bold mt-3">Nggak Perlu ke Jakarta</h3>
+      <p class="text-sm text-slate-500 mt-1">
+        Kedutaan &amp; kementerian ada di Jakarta. Kami yang bolak-balik, bukan Anda —
+        cukup kirim dokumen dari kota Anda.
+      </p>
+    </div>
+    <div class="rounded-2xl border p-6">
+      <div class="text-2xl">💰</div>
+      <h3 class="font-bold mt-3">Lebih Hemat untuk Luar Pulau</h3>
+      <p class="text-sm text-slate-500 mt-1">
+        Daripada tiket pesawat + hotel + waktu berhari-hari ke Jakarta, biaya jasa kami
+        jauh lebih murah dari ongkos bolak-balik Anda.
+      </p>
+    </div>
+    <div class="rounded-2xl border p-6">
+      <div class="text-2xl">🛡️</div>
+      <h3 class="font-bold mt-3">Diurus Sampai Selesai</h3>
+      <p class="text-sm text-slate-500 mt-1">
+        Dari persyaratan sampai dokumen jadi, dipandu tim berpengalaman.
+        Update progres jelas, harga transparan di depan.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- DUA CLUSTER -->
+<section class="max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-6">
+  <a href="{% url 'services:index' %}" class="group rounded-2xl border p-8 hover:shadow-lg hover:border-blue-300 transition">
+    <div class="text-sm font-semibold text-blue-600">DOKUMEN &amp; IMIGRASI</div>
+    <h3 class="text-2xl font-bold mt-1">Visa, Apostille &amp; Legalisasi</h3>
+    <p class="text-slate-500 mt-2">Terjemahan tersumpah, apostille, legalisasi instansi/kementerian/kedutaan, dan pengurusan visa.</p>
+    <span class="inline-block mt-4 text-blue-600 group-hover:translate-x-1 transition">Selengkapnya →</span>
+  </a>
+  <a href="{% url 'tours:index' %}" class="group rounded-2xl border p-8 hover:shadow-lg hover:border-emerald-300 transition">
+    <div class="text-sm font-semibold text-emerald-600">TOUR &amp; TRAVEL</div>
+    <h3 class="text-2xl font-bold mt-1">Paket Perjalanan Pilihan</h3>
+    <p class="text-slate-500 mt-2">Tour &amp; travel arrangement — itinerary rapi, harga transparan, tinggal berangkat.</p>
+    <span class="inline-block mt-4 text-emerald-600 group-hover:translate-x-1 transition">Lihat Paket →</span>
+  </a>
+</section>
+
+<!-- LAYANAN UNGGULAN -->
+{% if featured_services %}
+<section class="max-w-6xl mx-auto px-4 mt-16">
+  <h2 class="text-2xl font-bold mb-6">Layanan Populer</h2>
+  <div class="grid md:grid-cols-3 gap-5">
+    {% for s in featured_services %}
+    <a href="{{ s.get_absolute_url }}" class="rounded-xl border p-5 hover:shadow-md transition">
+      <div class="text-xs text-blue-600 font-medium">{{ s.category.name }}</div>
+      <div class="font-semibold mt-1">{{ s.name }}</div>
+      <p class="text-sm text-slate-500 mt-1">{{ s.short_desc }}</p>
+      {% if s.price_from %}<div class="mt-3 text-sm">Mulai <b>Rp{{ s.price_from|intcomma }}</b></div>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- TOUR FEATURED -->
+{% if featured_tours %}
+<section class="max-w-6xl mx-auto px-4 mt-16">
+  <div class="flex items-end justify-between mb-6">
+    <h2 class="text-2xl font-bold">Inspirasi Tour per Musim</h2>
+    <a href="{% url 'tours:index' %}" class="text-sm text-emerald-600">Semua tema →</a>
+  </div>
+  <div class="grid md:grid-cols-3 gap-5">
+    {% for t in featured_tours %}
+    <a href="{{ t.get_absolute_url }}" class="rounded-xl border overflow-hidden hover:shadow-md transition">
+      {% if t.cover %}<img src="{{ t.cover.url }}" class="h-40 w-full object-cover" alt="{{ t.title }}">{% else %}<div class="h-40 bg-slate-100"></div>{% endif %}
+      <div class="p-5">
+        <div class="font-semibold">{{ t.title }}</div>
+        <div class="text-sm text-slate-500">{{ t.destination }}</div>
+        {% if t.season %}<div class="mt-2 inline-block text-xs bg-emerald-50 text-emerald-700 rounded-full px-2 py-0.5">{{ t.season }}</div>{% endif %}
+        <div class="mt-2 text-sm text-slate-600">{% if t.price_est %}Estimasi mulai <b>Rp{{ t.price_est|intcomma }}</b>{% else %}Custom sesuai kebutuhan{% endif %}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- TESTIMONI -->
+{% if testimonials %}
+<section class="max-w-6xl mx-auto px-4 mt-16">
+  <h2 class="text-2xl font-bold mb-6">Kata Klien</h2>
+  <div class="grid md:grid-cols-3 gap-5">
+    {% for t in testimonials %}
+    <div class="rounded-xl border p-5">
+      <div class="text-amber-500">{% for _ in "x"|rjust:t.rating %}★{% endfor %}</div>
+      <p class="text-sm text-slate-600 mt-2">“{{ t.quote }}”</p>
+      <div class="mt-3 text-sm font-semibold">{{ t.name }}</div>
+      {% if t.role %}<div class="text-xs text-slate-400">{{ t.role }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

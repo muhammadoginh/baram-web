@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Konsultasi & Kontak — Baram{% endblock %}
+{% block content %}
+<section class="max-w-2xl mx-auto px-4 py-12">
+  <h1 class="text-3xl font-bold">Konsultasi Gratis</h1>
+  <p class="text-slate-500 mt-2">Isi form di bawah atau langsung chat kami. Tim Baram akan segera merespons.</p>
+
+  {% if site.whatsapp %}
+  <a href="https://wa.me/{{ site.whatsapp }}" class="inline-flex items-center gap-2 mt-4 text-green-600 font-medium">
+    💬 Chat WhatsApp langsung →
+  </a>
+  {% endif %}
+
+  <form method="post" class="mt-8 space-y-4" novalidate>
+    {% csrf_token %}
+
+    {{ form.website }}
+
+    {% if form.non_field_errors %}
+      <div class="rounded-lg bg-red-50 text-red-700 text-sm px-4 py-2">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div>
+      <label class="block text-sm font-medium mb-1">Nama</label>
+      {{ form.name }}
+      {% if form.name.errors %}<p class="text-red-600 text-xs mt-1">{{ form.name.errors|striptags }}</p>{% endif %}
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">No. WhatsApp</label>
+        {{ form.phone }}
+        {% if form.phone.errors %}<p class="text-red-600 text-xs mt-1">{{ form.phone.errors|striptags }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Email <span class="text-slate-400">(opsional)</span></label>
+        {{ form.email }}
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium mb-1">Jenis Layanan</label>
+      {{ form.service_type }}
+      {% if form.service_type.errors %}<p class="text-red-600 text-xs mt-1">{{ form.service_type.errors|striptags }}</p>{% endif %}
+    </div>
+
+    {{ form.related_service }}
+    {{ form.related_tour }}
+
+    <div>
+      <label class="block text-sm font-medium mb-1">Pesan <span class="text-slate-400">(opsional)</span></label>
+      {{ form.message }}
+    </div>
+
+    <button type="submit" class="w-full bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700">
+      Kirim
+    </button>
+  </form>
+</section>
+{% endblock %}

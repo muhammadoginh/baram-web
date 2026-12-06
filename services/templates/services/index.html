@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Jasa Visa, Apostille & Legalisasi — Seluruh Indonesia | Baram{% endblock %}
+{% block desc %}Jasa pengurusan visa, apostille, legalisasi instansi/kementerian/kedutaan, dan terjemahan tersumpah untuk seluruh Indonesia. Tanpa perlu ke Jakarta — cukup kirim dokumen. Hemat untuk luar Jakarta & luar pulau.{% endblock %}
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 py-12">
+  <div class="text-sm font-semibold text-blue-600">DOKUMEN &amp; IMIGRASI</div>
+  <h1 class="text-3xl font-bold mt-1">Layanan Visa, Apostille &amp; Legalisasi</h1>
+  <p class="text-slate-500 mt-2 max-w-2xl">Terjemahan tersumpah, apostille, legalisasi instansi/kementerian/kedutaan, dan pengurusan visa.</p>
+
+  {% for cat in categories %}
+  <div class="mt-10">
+    <h2 class="text-xl font-bold border-b pb-2">{{ cat.name }}</h2>
+    {% if cat.description %}<p class="text-slate-500 text-sm mt-2">{{ cat.description }}</p>{% endif %}
+    <div class="grid md:grid-cols-3 gap-5 mt-4">
+      {% for s in cat.services.all %}
+        {% if s.is_active %}
+        <a href="{{ s.get_absolute_url }}" class="rounded-xl border p-5 hover:shadow-md transition">
+          <div class="font-semibold">{{ s.name }}</div>
+          <p class="text-sm text-slate-500 mt-1">{{ s.short_desc }}</p>
+          <div class="mt-3 text-sm flex items-center gap-3">
+            {% if s.price_from %}<span>Mulai <b>Rp{{ s.price_from|intcomma }}</b></span>{% endif %}
+            {% if s.duration %}<span class="text-slate-400">· {{ s.duration }}</span>{% endif %}
+          </div>
+        </a>
+        {% endif %}
+      {% empty %}
+      <p class="text-slate-400 text-sm">Belum ada layanan.</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-slate-400 mt-10">Belum ada kategori. Tambahkan lewat panel admin.</p>
+  {% endfor %}
+</section>
+{% endblock %}

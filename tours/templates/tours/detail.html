@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ tour.title }} — Baram Tour{% endblock %}
+{% block desc %}{{ tour.title }} ke {{ tour.destination }}. Tour custom arrangement Baram{% if tour.season %}, periode {{ tour.season }}{% endif %}. Konsultasi untuk penawaran khusus.{% endblock %}
+{% block og_title %}{{ tour.title }} — Baram Tour{% endblock %}
+{% block og_desc %}{{ tour.destination }}{% if tour.season %} · {{ tour.season }}{% endif %} · custom arrangement{% endblock %}
+{% block schema %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "serviceType": "Tour & Travel Arrangement",
+  "name": "{{ tour.title|escapejs }}",
+  "description": "Tour custom ke {{ tour.destination|escapejs }}.",
+  "provider": {"@type": "LocalBusiness", "name": "Baram", "areaServed": "ID"}
+}
+</script>
+{% endblock %}
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 py-12">
+  <a href="{% url 'tours:index' %}" class="text-sm text-emerald-600">← Semua Tema Tour</a>
+  {% if tour.cover %}<img src="{{ tour.cover.url }}" class="mt-4 rounded-2xl w-full h-72 object-cover" alt="{{ tour.title }}">{% endif %}
+  <h1 class="text-3xl font-bold mt-5">{{ tour.title }}</h1>
+  <div class="text-slate-500 mt-1">{{ tour.destination }}</div>
+  <div class="flex flex-wrap gap-3 mt-3 text-sm">
+    {% if tour.season %}<span class="rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1">🗓️ {{ tour.season }}</span>{% endif %}
+    {% if tour.duration_hint %}<span class="rounded-lg bg-slate-50 border px-3 py-1">⏱️ {{ tour.duration_hint }}</span>{% endif %}
+    <span class="rounded-lg bg-slate-50 border px-3 py-1">
+      {% if tour.price_est %}Estimasi mulai <b>Rp{{ tour.price_est|intcomma }}</b>{% else %}Harga sesuai kebutuhan{% endif %}
+    </span>
+  </div>
+
+  {% if tour.description %}
+  <div class="mt-6 whitespace-pre-line text-slate-700">{{ tour.description }}</div>
+  {% endif %}
+
+  {% if tour.highlight_list %}
+  <h2 class="text-lg font-bold mt-8">Highlights</h2>
+  <ul class="list-disc pl-5 mt-2 space-y-1 text-slate-700">
+    {% for h in tour.highlight_list %}<li>{{ h }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if tour.include_list %}
+  <h2 class="text-lg font-bold mt-8">Bisa Diatur</h2>
+  <ul class="list-disc pl-5 mt-2 space-y-1 text-slate-700">
+    {% for i in tour.include_list %}<li>{{ i }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <div class="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+    <h3 class="font-bold">Tertarik dengan tema ini?</h3>
+    <p class="text-sm text-slate-600 mt-1">Kami atur sesuai tanggal, jumlah peserta, dan budget Anda — tanpa paket kaku.</p>
+    <a href="{% url 'inquiries:create' %}?type=tour&tour={{ tour.slug }}"
+       class="inline-block mt-4 bg-emerald-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-emerald-700">
+      Minta Penawaran
+    </a>
+  </div>
+
+  {% if related %}
+  <div class="mt-12">
+    <h3 class="font-bold mb-3">Tema lainnya</h3>
+    <div class="grid sm:grid-cols-3 gap-4">
+      {% for r in related %}
+      <a href="{{ r.get_absolute_url }}" class="rounded-lg border p-4 hover:shadow-md transition">
+        <div class="font-medium">{{ r.title }}</div>
+        <div class="text-sm text-slate-500">{{ r.destination }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

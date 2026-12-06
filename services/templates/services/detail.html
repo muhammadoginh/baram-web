@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ service.name }} di Bandung — Baram{% endblock %}
+{% block desc %}{{ service.short_desc }}{% endblock %}
+{% block og_title %}{{ service.name }} — Baram{% endblock %}
+{% block og_desc %}{{ service.short_desc }}{% endblock %}
+{% block schema %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "{{ service.name|escapejs }}",
+  "description": "{{ service.short_desc|escapejs }}",
+  "serviceType": "{{ service.category.name|escapejs }}",
+  "provider": {"@type": "LocalBusiness", "name": "Baram", "areaServed": "ID"}
+  {% if service.price_from %},"offers": {"@type": "Offer", "price": "{{ service.price_from|floatformat:0 }}", "priceCurrency": "IDR"}{% endif %}
+}
+</script>
+{% endblock %}
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 py-12">
+  <a href="{% url 'services:index' %}" class="text-sm text-blue-600">← Semua Layanan</a>
+  <div class="text-xs text-blue-600 font-medium mt-4">{{ service.category.name }}</div>
+  <h1 class="text-3xl font-bold mt-1">{{ service.name }}</h1>
+  <p class="text-slate-500 mt-2">{{ service.short_desc }}</p>
+
+  <div class="flex flex-wrap gap-4 mt-5 text-sm">
+    {% if service.price_from %}<div class="rounded-lg bg-slate-50 border px-4 py-2">Mulai <b>Rp{{ service.price_from|intcomma }}</b></div>{% endif %}
+    {% if service.duration %}<div class="rounded-lg bg-slate-50 border px-4 py-2">Estimasi <b>{{ service.duration }}</b></div>{% endif %}
+  </div>
+
+  <div class="prose prose-slate mt-6 whitespace-pre-line text-slate-700">{{ service.description }}</div>
+
+  {% if service.requirement_list %}
+  <h2 class="text-lg font-bold mt-8">Persyaratan</h2>
+  <ul class="list-disc pl-5 mt-2 space-y-1 text-slate-700">
+    {% for r in service.requirement_list %}<li>{{ r }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <a href="{% url 'inquiries:create' %}?service={{ service.slug }}"
+     class="inline-block mt-8 bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700">
+    Ajukan Layanan Ini
+  </a>
+
+  {% if related %}
+  <div class="mt-12">
+    <h3 class="font-bold mb-3">Layanan terkait</h3>
+    <div class="grid sm:grid-cols-2 gap-4">
+      {% for r in related %}
+      <a href="{{ r.get_absolute_url }}" class="rounded-lg border p-4 hover:shadow-md transition">
+        <div class="font-medium">{{ r.name }}</div>
+        <div class="text-sm text-slate-500">{{ r.short_desc }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

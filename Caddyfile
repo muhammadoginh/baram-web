@@ -1,0 +1,22 @@
+baram.co.id, www.baram.co.id {
+	encode gzip
+
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+	handle_path /media/* {
+		root * /srv/media
+		file_server
+	}
+	handle {
+		reverse_proxy web:8000
+	}
+}
+
+# Catatan: hanya baram.co.id yang dipakai (satu domain).
+# Kalau nanti beli domain redirect (mis. baram.id), tambahkan blok di sini, mis:
+#   baram.id, www.baram.id {
+#       redir https://baram.co.id{uri} permanent
+#   }
+# JANGAN aktifkan blok domain yang belum kamu miliki — Caddy akan gagal terbitkan HTTPS-nya.

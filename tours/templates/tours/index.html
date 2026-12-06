@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Tour & Travel Custom Arrangement — Baram{% endblock %}
+{% block desc %}Tour & travel custom arrangement dari Baram: diatur sesuai kebutuhan Anda, per bulan & per musim. Umroh, Jepang, Eropa, dan lainnya. Konsultasi gratis.{% endblock %}
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 py-12">
+  <div class="text-sm font-semibold text-emerald-600">TOUR &amp; TRAVEL</div>
+  <h1 class="text-3xl font-bold mt-1">Tour Custom Arrangement</h1>
+  <p class="text-slate-500 mt-2 max-w-2xl">
+    Kami <b>tidak menjual paket kaku</b>. Setiap perjalanan diatur sesuai kebutuhan Anda —
+    destinasi, durasi, dan budget. Penawaran menyesuaikan <b>musim</b> & <b>periode</b> keberangkatan.
+    Di bawah ini beberapa tema populer sebagai inspirasi — hubungi kami untuk penawaran khusus.
+  </p>
+
+  <div class="grid md:grid-cols-3 gap-5 mt-8">
+    {% for t in tours %}
+    <a href="{{ t.get_absolute_url }}" class="rounded-xl border overflow-hidden hover:shadow-md transition">
+      {% if t.cover %}<img src="{{ t.cover.url }}" class="h-44 w-full object-cover" alt="{{ t.title }}">{% else %}<div class="h-44 bg-slate-100"></div>{% endif %}
+      <div class="p-5">
+        <div class="font-semibold">{{ t.title }}</div>
+        <div class="text-sm text-slate-500">{{ t.destination }}</div>
+        {% if t.season %}<div class="mt-2 inline-block text-xs bg-emerald-50 text-emerald-700 rounded-full px-2 py-0.5">{{ t.season }}</div>{% endif %}
+        <div class="mt-2 text-sm text-slate-600">
+          {% if t.price_est %}Estimasi mulai <b>Rp{{ t.price_est|intcomma }}</b>{% else %}Harga sesuai kebutuhan{% endif %}
+        </div>
+      </div>
+    </a>
+    {% empty %}
+    <p class="text-slate-400">Belum ada tema tour. Tambahkan lewat panel admin.</p>
+    {% endfor %}
+  </div>
+
+  <div class="mt-10 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
+    <h2 class="text-xl font-bold">Punya rencana perjalanan sendiri?</h2>
+    <p class="text-slate-600 mt-1">Ceritakan tujuan, tanggal, dan jumlah peserta — kami susun itinerary &amp; penawaran khusus untuk Anda.</p>
+    <a href="{% url 'inquiries:create' %}?type=tour" class="inline-block mt-4 bg-emerald-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-emerald-700">Konsultasi Tour Gratis</a>
+  </div>
+</section>
+{% endblock %}
