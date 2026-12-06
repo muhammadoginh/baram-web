@@ -25,6 +25,23 @@ TAGLINES = {
 }
 FEATURED = {"korea-selatan", "jepang", "china", "taiwan", "thailand", "schengen"}
 
+# 12 destinasi dasar (nama/bendera/region) — dibuat tanpa Excel.
+# Harga/visa tetap internal dan diimport terpisah via `import_visa` (lokal).
+DESTINATIONS = [
+    ("korea-selatan", "Korea Selatan", "🇰🇷", "asia_timur"),
+    ("jepang", "Jepang", "🇯🇵", "asia_timur"),
+    ("china", "China", "🇨🇳", "asia_timur"),
+    ("taiwan", "Taiwan", "🇹🇼", "asia_timur"),
+    ("thailand", "Thailand", "🇹🇭", "asia_tenggara"),
+    ("india", "India", "🇮🇳", "asia_selatan"),
+    ("australia", "Australia", "🇦🇺", "oseania"),
+    ("new-zealand", "New Zealand", "🇳🇿", "oseania"),
+    ("dubai-uae", "Dubai (UAE)", "🇦🇪", "timur_tengah"),
+    ("schengen", "Schengen (Eropa)", "🇪🇺", "eropa"),
+    ("united-kingdom", "United Kingdom", "🇬🇧", "eropa"),
+    ("georgia", "Georgia", "🇬🇪", "eropa"),
+]
+
 VEHICLES = [
     ("Hyundai Staria", "", "Van premium, nyaman untuk rombongan kecil–menengah."),
     ("Hyundai Solati", "", "Minibus lapang untuk rombongan besar."),
@@ -47,6 +64,18 @@ class Command(BaseCommand):
     help = "Isi tagline/unggulan destinasi + data Sewa Van Korea (idempotent)."
 
     def handle(self, *args, **opts):
+        # Buat 12 destinasi dasar bila belum ada (tanpa Excel).
+        created = 0
+        for i, (slug, name, flag, region) in enumerate(DESTINATIONS):
+            _, was_created = Destination.objects.get_or_create(
+                slug=slug,
+                defaults=dict(name=name, flag=flag, region=region,
+                              order=i, is_active=True),
+            )
+            if was_created:
+                created += 1
+        self.stdout.write(f"Destinasi dibuat: {created} (total 12).")
+
         # Tagline + unggulan (isi hanya bila kosong)
         for slug, tagline in TAGLINES.items():
             d = Destination.objects.filter(slug=slug).first()
